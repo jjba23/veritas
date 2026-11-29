@@ -13,6 +13,16 @@ Nothing yet.
 
 *[Released]*
 
+** v1.6.2 (2026-11-29)
+
+A pin release: the channel the reference is built with moves to its
+v2.0.2 revision, which carries guile-dokgen 0.23.2 and the rest of the
+collection at the same commit.  Nothing in the framework changes.
+
+*** Changed
+
+- The pinned Guix channel is jointhefreeworld v2.0.2.
+
 ** v1.6.1 (2026-11-26)
 
 A pin release: the channel the reference is built with moves, and the program is
