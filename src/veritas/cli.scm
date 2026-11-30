@@ -48,7 +48,7 @@
                     veritas-man-page-name))
 
 (define veritas-version
-  "1.6.2")
+  "1.6.3")
 
 (define veritas-man-page-name
   "veritas(1)")
