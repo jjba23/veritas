@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.6.3
+Version:        1.6.4
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT

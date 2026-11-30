@@ -13,6 +13,12 @@ Nothing yet.
 
 *[Released]*
 
+** v1.6.4 (2026-11-30)
+
+*** Changed
+
+- Continuous integration: every pull request now runs the suite on Byggsteg.
+
 ** v1.6.3 (2026-11-30)
 
 A badge release: the copies under badges/ now wear ggg's crystal-glass set.
