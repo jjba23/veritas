@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.6.4
+Version:        1.6.5
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT
@@ -95,3 +95,5 @@ VERITAS_TEST_TYPE=unit guile -L ./src -L ./test -c '((@ (veritas runner) run-tes
 %{_mandir}/man1/veritas.1%{?ext_man}
 
 %changelog
+* Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.5
+- Builds against Guix master at ecbebf72 and the channel that carries jointhefreeworld 2.0.9; nothing else changed.
