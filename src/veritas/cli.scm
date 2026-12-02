@@ -18,16 +18,15 @@
 ;; their module loads - such as @code{VERITAS_RUN_BENCHMARKS} and
 ;; @code{VERITAS_ONLY_TEST} - observe the values supplied on the command line.
 ;;
-;; The run itself is a straight line, and every stage of it is a module:
+;; The run itself is a straight line, each stage a module of its own, and it is
+;; drawn here the same way `resources/diagrams/run-pipeline.mmd' draws it for
+;; the guide: left to right, one box per module.
 ;;
 ;; ```mermaid
-;; graph LR
-;;   cli["(veritas cli)"] --> env["VERITAS_* settings"]
-;;   env --> runner["(veritas runner)"]
-;;   runner --> files["test files"]
-;;   files --> suites["suites and tests"]
-;;   suites --> results["(veritas model) results"]
-;;   results --> reports["(veritas reporter)"]
+;; flowchart LR
+;;   cli["veritas cli<br/>flags → VERITAS_*"] --> runner["veritas runner<br/>discover · load · run"]
+;;   runner --> suites["suites and tests<br/>thunks, each run once"] --> model["veritas model<br/>results and timings"]
+;;   model --> reporter["veritas reporter<br/>emoji · json · junit"]
 ;; ```
 ;;
 ;; Only the first stage is this module's: a run started by hand and a run
