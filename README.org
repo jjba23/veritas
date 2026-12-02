@@ -22,6 +22,34 @@ and guile-json.
 #+attr_html: :width 720 :alt Animated demo: veritas running a suite, a table-driven suite, a scenario, and one assertion that fails on purpose
 [[file:assets/veritas-demo.gif]]
 
+#+begin_src scheme
+(define-module (tests arithmetic)
+  #:use-module (veritas veritas)
+  #:export (spec))
+
+(define (spec)
+  (suite "arithmetic"
+         (test "two and two"
+               (assert-equal #:expect 4 #:got (+ 2 2)))
+         (test "a string holds a word"
+               (assert-contains #:expect "hello world" #:got "world"))))
+#+end_src
+
+#+begin_src shell
+veritas test/tests/arithmetic.scm
+veritas --changed          # only the tests this diff can reach
+veritas --only-failed      # the tests that failed last time
+#+end_src
+
+#+begin_src text
+[📑 suite] arithmetic
+  [🧪 test] two and two
+    ✅ got: 4
+  [🧪 test] a string holds a word
+    ✅ got: "world"
+ℹ️ info - counted 1 file, 1 suite, 2 tests and 2 assertions
+#+end_src
+
 A failing assertion names what was expected and what came back, with the file it
 came from, and the run keeps going: one failure never hides the rest.  Every run
 leaves the failing names in =reports/last-failed.scm=, so =veritas --only-failed=
