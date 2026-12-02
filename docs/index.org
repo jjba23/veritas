@@ -6,7 +6,7 @@
 * Veritas documentation
 
 Veritas is a test framework for Guile Scheme.  These documents go past the
-[[file:../README.org][README]]'s quick start and explain how each part works, what it
+[[file:../README.org][README]] and explain how each part works, what it
 guarantees, and where its seams are.
 
 ** Contents
@@ -24,7 +24,7 @@ guarantees, and where its seams are.
 | [[file:debugging.org][Debugging a run]]                     | traces of every step, =-\-show-trace=, retries for flaky tests    |
 | [[file:batteries.org][Batteries included]]                  | one import for the runner, assertions, doubles and snapshots     |
 | [[file:reporting.org][Reports and diagnostics]]            | reporters, JUnit, JSON, GitHub, source references, error text    |
-| [[file:internals.org][How veritas works]]                  | the lazy model, determinism guarantees, performance notes        |
+| [[file:internals.org][How veritas works]]                  | the run stages, the lazy model, determinism, performance notes   |
 | [[file:migration.org][Migration guide]]                   | what changed between 0.11 and 1.0, and how to update a suite     |
 
 ** Where to start

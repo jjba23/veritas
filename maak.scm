@@ -5,7 +5,7 @@
 
 (define-module (maak)
   #:export (agents compile container-build container-run coverage-report 
-            default deploy dev diagrams docs fetch-skill fmt hot-reload hr 
+            default demo deploy dev diagrams docs fetch-skill fmt hot-reload hr 
             package-docker repl slurp test test-fast validate version 
             version-check sync-version release)
   #:declarative? #t
@@ -109,18 +109,35 @@ doc/api-dist and the three are copied beside it afterwards."
   "Render every mermaid source under resources/diagrams to the SVG beside it.
 
 The images are committed, so this runs only when a diagram's source changes;
-the API reference draws the diagrams the commentaries carry during `docs'."
+the API reference draws the diagrams the commentaries carry during `docs'.
+
+Each image keeps a transparent background and takes its ink from
+resources/diagrams/theme.css, which draws the same diagram in the light and the
+dark colours a viewer asks for, so one file reads on either page.  The geometry
+- left to right, the labels wrapped - is the source's own front matter."
   (for-each
    (lambda (name)
      (let* ((source (in-vicinity "resources/diagrams" name))
             (image (string-append (string-drop-right source 4) ".svg")))
        (run (list "mmdc" "-i" source "-o" image
-                  "--backgroundColor" "transparent")
+                  "--backgroundColor" "transparent"
+                  "-C" "resources/diagrams/theme.css")
             #:verbose? #t)))
    (scandir "resources/diagrams"
             (lambda (name)
               (and (not (member name '("." "..")))
                    (string-suffix? ".mmd" name))))))
+
+(define (demo)
+  "Record the animated demo the README shows, into assets/veritas-demo.gif.
+
+The recording is made from real runs, so it goes stale when a run's output
+changes rather than when someone remembers to retype it.  It needs a Chrome,
+ImageMagick and `gifsicle', and veritas's own dependencies, so it is run from
+the development environment:
+
+  guix shell -m manifest.scm -- maak demo"
+  (run (list "guile" "tools/record-demo.scm") #:verbose? #t))
 
 (define (deploy)
   "Publish the API docs."

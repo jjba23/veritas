@@ -1,0 +1,96 @@
+/* One diagram, two readers.  A viewer that shows the image on a dark page asks
+   for `prefers-color-scheme: dark', and the same SVG answers with the dark
+   inks, so the image is legible on GitHub, in a terminal preview and in a
+   light document without being rendered twice.
+
+   `mmdc' writes mermaid's own colours into the SVG's `<style>' and prefixes
+   every rule here with the SVG's id, so the colours are written out twice
+   rather than held in custom properties, which that prefix would scope to a
+   `:root' that does not exist.  Every rule is `!important' because the theme
+   below is the one that has to win. */
+
+/* Light: ink on white, borders a shade darker than the paper. */
+.nodeLabel,
+.node .label,
+.node text,
+.edgeLabel,
+.edgeLabel p,
+.cluster-label,
+span.nodeLabel {
+  color: #1f2328 !important;
+  fill: #1f2328 !important;
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+.node rect,
+.node circle,
+.node ellipse,
+.node polygon,
+.node path,
+.cluster rect {
+  fill: #ffffff !important;
+  stroke: #afb8c1 !important;
+}
+
+.edgePath .path,
+.flowchart-link,
+.edge-thickness-normal,
+.edge-thickness-thick {
+  stroke: #57606a !important;
+}
+
+.marker,
+.marker.cross,
+.arrowheadPath {
+  fill: #57606a !important;
+  stroke: #57606a !important;
+}
+
+.edgeLabel rect,
+.edgeLabel .labelBkg {
+  fill: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Dark: the same diagram, the inks GitHub's dark page uses. */
+@media (prefers-color-scheme: dark) {
+  .nodeLabel,
+  .node .label,
+  .node text,
+  .edgeLabel,
+  .edgeLabel p,
+  .cluster-label,
+  span.nodeLabel {
+    color: #e6edf3 !important;
+    fill: #e6edf3 !important;
+  }
+
+  .node rect,
+  .node circle,
+  .node ellipse,
+  .node polygon,
+  .node path,
+  .cluster rect {
+    fill: #1c2128 !important;
+    stroke: #444c56 !important;
+  }
+
+  .edgePath .path,
+  .flowchart-link,
+  .edge-thickness-normal,
+  .edge-thickness-thick {
+    stroke: #8b949e !important;
+  }
+
+  .marker,
+  .marker.cross,
+  .arrowheadPath {
+    fill: #8b949e !important;
+    stroke: #8b949e !important;
+  }
+
+  .edgeLabel rect,
+  .edgeLabel .labelBkg {
+    fill: #1c2128 !important;
+  }
+}

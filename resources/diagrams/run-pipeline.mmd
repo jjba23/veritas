@@ -1,7 +1,18 @@
+---
+# The geometry the diagram is drawn with: the stages are read left to right, so
+# a reader follows the run the way it happens.  `look: classic' keeps mermaid's
+# drop shadows off the boxes, which read as smudges on a dark page.
+config:
+  look: classic
+  theme: base
+  flowchart:
+    htmlLabels: true
+    wrappingWidth: 220
+    nodeSpacing: 32
+    rankSpacing: 32
+    padding: 10
+---
 flowchart LR
-  cli["(veritas cli)"] --> env["VERITAS_* settings"]
-  env --> runner["(veritas runner)"]
-  runner --> files["test files"]
-  files --> suites["suites and tests"]
-  suites --> results["(veritas model) results"]
-  results --> reports["(veritas reporter)"]
+  cli["veritas cli<br/>flags → VERITAS_*"] --> runner["veritas runner<br/>discover · load · run"]
+  runner --> suites["suites and tests<br/>thunks, each run once"] --> model["veritas model<br/>results and timings"]
+  model --> reporter["veritas reporter<br/>emoji · json · junit"]
