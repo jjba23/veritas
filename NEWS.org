@@ -13,6 +13,14 @@ Nothing yet.
 
 *[Released]*
 
+** v1.6.8 (2026-12-02)
+
+*** Changed
+
+- The README opens on a recorded run instead of a typed-out transcript: ~maak demo~ runs veritas for real and draws what it printed into ~assets/veritas-demo.gif~, so the picture goes stale when the output does rather than when someone remembers to retype it.
+- The run pipeline is drawn left to right in five stages, the CLI and the reporter at the ends and the runner, the suites and the model between them, and it carries the light and the dark inks: one ~resources/diagrams/run-pipeline.svg~ reads in either theme.
+- The README's 60-second example is gone. The run stages moved to ~How veritas works~, and the first test a reader writes is the one in ~Getting started~.
+
 ** v1.6.7 (2026-12-02)
 
 *** Changed

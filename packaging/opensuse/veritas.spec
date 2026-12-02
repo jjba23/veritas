@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.6.7
+Version:        1.6.8
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT
@@ -95,6 +95,10 @@ VERITAS_TEST_TYPE=unit guile -L ./src -L ./test -c '((@ (veritas runner) run-tes
 %{_mandir}/man1/veritas.1%{?ext_man}
 
 %changelog
+* Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.8
+- The README opens on a recorded run instead of a typed-out transcript: `maak demo` runs veritas for real and draws what it printed into `assets/veritas-demo.gif`, so the picture goes stale when the output does rather than when someone remembers to retype it.
+- The run pipeline is drawn left to right in five stages, and it carries the light and the dark inks: one `resources/diagrams/run-pipeline.svg` reads in either theme.
+- The README's 60-second example is gone. The run stages moved to `How veritas works`, and the first test a reader writes is the one in `Getting started`.
 * Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.7
 - The channel is pinned at jointhefreeworld 2.0.10, which carries guile-dokgen 0.23.8: a reference page asks for its manual's index once for the page rather than once per definition.
 * Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.6
