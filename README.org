@@ -19,9 +19,6 @@ is a sentence, and the report is the hierarchy you wrote — there is no runner 
 configure, no adapter to register and no extra dependency beyond Guile, fibers
 and guile-json.
 
-#+attr_html: :width 720 :alt Animated demo: veritas running a suite, a table-driven suite, a scenario, and one assertion that fails on purpose
-[[file:assets/veritas-demo.gif]]
-
 #+begin_src scheme
 (define-module (tests arithmetic)
   #:use-module (veritas veritas)
@@ -49,6 +46,9 @@ veritas --only-failed      # the tests that failed last time
     ✅ got: "world"
 ℹ️ info - counted 1 file, 1 suite, 2 tests and 2 assertions
 #+end_src
+
+#+attr_html: :width 720 :alt Animated demo: veritas running a suite, a table-driven suite, a scenario, and one assertion that fails on purpose
+[[file:assets/veritas-demo.gif]]
 
 A failing assertion names what was expected and what came back, with the file it
 came from, and the run keeps going: one failure never hides the rest.  Every run
