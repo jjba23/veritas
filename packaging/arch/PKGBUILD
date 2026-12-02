@@ -5,7 +5,7 @@
 
 # Maintainer: Josep Bigorra <jjbigorra@gmail.com>
 pkgname=veritas
-pkgver=1.6.5
+pkgver=1.6.6
 pkgrel=1
 pkgdesc="Testing framework for Guile Scheme"
 arch=('any')
