@@ -923,21 +923,23 @@ when the run is failing.  Returns @var{summary-path}, or @code{#f} when there is
 no summary to append to."
   (if (and summary-path (not (string-null? summary-path)))
       (let* ((fresh (not (file-exists? summary-path)))
-             (port (open-file summary-path "a")))
-        (dynamic-wind
-          (lambda () #t)
-          (lambda ()
-            (when fresh
-              (format port "### veritas test results~%~%")
-              (format port "| file | suites | tests | assertions | flaky |~%")
-              (format port "| --- | --- | --- | --- | --- |~%"))
-            (format port "| ~a | ~a | ~a | ~a | ~a |~%"
-                    name
-                    (assoc-ref counts 'suites)
-                    (assoc-ref counts 'tests)
-                    (assoc-ref counts 'assertions)
-                    (or (assoc-ref counts 'flaky) 0)))
-          (lambda () (close-port port)))
+             (text (with-output-to-string
+                     (lambda ()
+                       (when fresh
+                         (format #t "### veritas test results~%~%")
+                         (format #t "| file | suites | tests | assertions | flaky |~%")
+                         (format #t "| --- | --- | --- | --- | --- |~%"))
+                       (format #t "| ~a | ~a | ~a | ~a | ~a |~%"
+                               name
+                               (assoc-ref counts 'suites)
+                               (assoc-ref counts 'tests)
+                               (assoc-ref counts 'assertions)
+                               (or (assoc-ref counts 'flaky) 0))))))
+        ;; One write, into a port closed after it rather than by a
+        ;; `dynamic-wind' guard: the guard runs while the fiber doing the write
+        ;; is suspended, and the rest of the text would land in a closed port.
+        (call-with-port (open-file summary-path "a")
+                        (lambda (port) (display text port)))
         summary-path)
       #f))
 
