@@ -13,6 +13,12 @@ Nothing yet.
 
 *[Released]*
 
+** v1.6.10 (2026-12-08)
+
+*** Changed
+
+- The GitHub step summary writes its row once, into a port closed after the write, so a fiber suspended in the middle of it no longer sends the rest of the row to a closed port.
+
 ** v1.6.9 (2026-12-07)
 
 *** Changed

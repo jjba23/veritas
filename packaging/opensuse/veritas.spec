@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.6.9
+Version:        1.6.10
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT
@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit guile -L ./src -L ./test -c '((@ (veritas runner) run-tes
 %{_mandir}/man1/veritas.1%{?ext_man}
 
 %changelog
+* Tue Dec 08 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.10
+- The GitHub step summary writes its row once, into a port closed after the write, so a fiber suspended in the middle of it no longer sends the rest of the row to a closed port.
 * Mon Dec 07 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.9
 - Pin Guix master and the channel that carries jointhefreeworld 2.0.14, relock the flake inputs, and improve the README.
 * Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.8
