@@ -500,6 +500,7 @@ over general advice, and the narrowest rule here wins over the broadest.
     ("man/veritas.1" . "([0-9]+\\.[0-9]+\\.[0-9]+)")
     ("packaging/arch/PKGBUILD" . "pkgver=([0-9]+\\.[0-9]+\\.[0-9]+)")
     ("packaging/opensuse/veritas.spec" . "Version:[ \\t]+([0-9]+\\.[0-9]+\\.[0-9]+)")
+    ("packaging/voidlinux/template" . "version=([0-9]+\\.[0-9]+\\.[0-9]+)")
     ("src/veritas/cli.scm" . "\"([0-9]+\\.[0-9]+\\.[0-9]+)\"")))
 
 ;; The file the release notes are kept in, the level its release headings are
