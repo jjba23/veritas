@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.7.0
+Version:        1.7.1
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT
@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit guile -L ./src -L ./test -c '((@ (veritas runner) run-tes
 %{_mandir}/man1/veritas.1%{?ext_man}
 
 %changelog
+* Wed Dec 30 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.1
+- GNU Guix installs Veritas from the checkout: ~guix.scm~ is the package of the working tree, the Guix half of ~default.nix~, and it installs the library, the ~veritas~ runner, the manual page and the guide where ~guix install guile-veritas~ named a package upstream Guix no longer carries. ~Getting started~ and the README carry the commands.
 * Wed Dec 30 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.0
 - ~Getting started~ now covers both halves of Veritas: how to install the CLI runner and the library on Guix, Void Linux, Arch, Debian, openSUSE, Nix and in a container, what a project puts where for a run to find it, what a report reads like, and how to run the suite from a Maak file or a plain ~guile -c~. The README's example runs as written: its ~spec~ calls ~veritas-run~, which is what starts a suite, and the file sits at ~test/veritas/unit/arithmetic.scm~, where the runner looks.
   
