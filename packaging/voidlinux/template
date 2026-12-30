@@ -33,7 +33,7 @@ archs="x86_64* i686* aarch64* armv7l*"
 # afterwards from the published archive, which is the one thing no release task
 # can know.
 distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
-checksum=54c2e8371a040034c04e94f9c1721a0439efea49ac895602a6bdeefe27f8015f
+checksum=0e9de63ca777a9c4a01a9a91188814e9e1e28947eec8fde204b530d0c1432823
 # GitHub drops the tag's leading `v' from the directory it packs, which is what
 # this name is; saying so keeps a future `v' handling change from moving the
 # sources out from under the recipe.
