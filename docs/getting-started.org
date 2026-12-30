@@ -1,5 +1,5 @@
 #+TITLE: Getting started with Veritas
-#+DATE: 2026-11-04
+#+DATE: 2026-12-30
 
 [[file:index.org][← Documentation index]] · [[file:../README.org][README]]
 
@@ -8,45 +8,268 @@
 :CUSTOM_ID: contents
 :END:
 
+- [[#need][What you need]]
 - [[#install][Install]]
+- [[#library][Use it as a library]]
 - [[#a-first-test][A first test]]
+- [[#where-the-files-go][Where the files go]]
 - [[#run-it][Run it]]
+- [[#run-less][Run less, or in parallel]]
+- [[#reports][Reports, and a CI job]]
+- [[#maak][From a Maak file]]
 - [[#environment][Environment variables]]
 - [[#next][Next]]
+
+* What you need
+:PROPERTIES:
+:CUSTOM_ID: need
+:END:
+
+| Dependency   | Version  | Why                                                          |
+|--------------+----------+--------------------------------------------------------------|
+| GNU Guile    | 3.0      | the interpreter the framework and the tests run on            |
+| guile-fibers | 1.x, 2.x | a suite runs its tests in fibers, and =--jobs= runs files      |
+| guile-json   | 4        | the JSON reporter, the coverage summary and =http-json=        |
+
+Veritas is two things out of one source tree, and a distribution package
+installs both:
+
+- the *library* — the modules under =(veritas ...)=, which a test file imports
+  with =(use-modules (veritas veritas))= or, for the lot, =(veritas all)=;
+- the *CLI runner* — the =veritas= command, a launcher that walks a project,
+  finds the test files and runs them, in one process or in many.
+
+=git= is needed by one thing only: =veritas --changed= reads the change out of
+a working tree.
 
 * Install
 :PROPERTIES:
 :CUSTOM_ID: install
 :END:
 
-Veritas is a Guile library, so Guile 3.0 and its fibers are what it needs.  It
-ships in Guix, in the AUR, as an openSUSE package and as a Debian package; the
-[[file:../README.org][README]] lists the one-line commands for each.  From a checkout:
+** GNU Guix
 
-#+begin_src sh
-guix shell -D -f default.nix
-./bin/veritas --version
+#+begin_src shell
+guix install guile-veritas
 #+end_src
+
+From a checkout, the manifest is the development environment and =bin/veritas=
+is the runner, which puts the sources of the checkout on Guile's load path
+itself:
+
+#+begin_src shell
+guix shell -m manifest.scm -- ./bin/veritas --version
+#+end_src
+
+The manifest also names =guile-dokgen=, which comes from the
+[[https://github.com/jjba23/guix-jointhefreeworld][jointhefreeworld]] channel
+that =channels.scm= pins, so on a machine that has not pulled that channel the
+same shell is entered through the time machine:
+
+#+begin_src shell
+guix time-machine -C channels.scm -- shell -m manifest.scm -- ./bin/veritas --version
+#+end_src
+
+** Void Linux
+
+=packaging/voidlinux/template= is an xbps-src template: it fetches the archive
+of the release, byte-compiles every module into the site-ccache Guile reads,
+and installs the launcher, the manual page and the guide.  It depends on
+=guile=, =guile-json=, =guile-fibers=, =bash= and =coreutils=.
+
+#+begin_src shell
+mkdir -p ~/void-packages/srcpkgs/veritas
+cp packaging/voidlinux/template ~/void-packages/srcpkgs/veritas/template
+cd ~/void-packages
+./xbps-src pkg veritas
+sudo xbps-install --repository="$PWD/hostdir/binpkgs" veritas
+#+end_src
+
+The template's checksum names the archive of the release it was refreshed for;
+it is refreshed from the published archive after each release, as the Arch
+recipe's is.
+
+** Arch Linux
+
+#+begin_src shell
+cd packaging/arch
+makepkg -si
+#+end_src
+
+=makepkg= fetches =veritas-$pkgver.tar.gz= from the tag on GitHub, checks its
+checksum, byte-compiles the modules into the site-ccache that Guile reports
+through =pkg-config=, and installs the launcher, the manual page and the guide.
+
+** Debian and Ubuntu
+
+=packaging/debian/= is a complete source package: a =control= whose build
+depends on =guile-3.0-dev= and =pkg-config=, a =rules= that byte-compiles every
+module into the site-ccache =guile-3.0.pc= names, and a DEP-5 =copyright=.
+
+#+begin_src shell
+sudo apt install build-essential debhelper devscripts pkg-config \
+     guile-3.0-dev guile-json guile-fibers
+ln -s packaging/debian debian
+dpkg-buildpackage -us -uc -b
+sudo apt install ../veritas_*.deb
+#+end_src
+
+The symlink is what puts the recipe where =dpkg-buildpackage= looks for it; the
+archive is left one directory above the checkout, beside the lintian report on
+it.
+
+** openSUSE
+
+=packaging/opensuse/veritas.spec= builds the RPM, and =_service= is the OBS
+service that fetches the tag.
+
+#+begin_src shell
+rpmbuild -ba packaging/opensuse/veritas.spec
+#+end_src
+
+** Nix
+
+The flake builds the library — the same derivation as =guile-veritas= in
+nixpkgs, same layout under =$out= — and its devShell is the environment the
+checkout's own runner runs in:
+
+#+begin_src shell
+nix build                       # the library, under $out
+nix develop --command ./bin/veritas --version
+#+end_src
+
+** In a container
+
+The =Dockerfile= builds an image whose entry point is =veritas=, so a mount of
+the project is what it scans.  =maak package-docker= builds it:
+
+#+begin_src shell
+maak package-docker
+podman run --rm -v "$PWD:/work" -w /work veritas:latest
+#+end_src
+
+** From a checkout, with nothing installed
+
+=bin/veritas= puts the =src= beside it on Guile's load path, so a clone runs
+the runner as it stands.  Another program — your own REPL, your own script —
+imports the library by naming the same directory:
+
+#+begin_src shell
+export GUILE_LOAD_PATH="/path/to/veritas/src:$GUILE_LOAD_PATH"
+guile -c '(use-modules (veritas veritas)) (display "veritas is ready\n")'
+#+end_src
+
+** Check it
+
+#+begin_src shell
+veritas --version
+#+end_src
+
+#+begin_src text
+veritas 1.7.0
+#+end_src
+
+=veritas --help= lists the flags, and the [[file:../man/veritas.1][man page]] explains
+each of them.
+
+* Use it as a library
+:PROPERTIES:
+:CUSTOM_ID: library
+:END:
+
+Nothing about Veritas needs the CLI: a program that imports it can run a test
+itself.  =(veritas veritas)= exports =test=, =suite=, =benchmark= and
+=veritas-run=, and =veritas-run= is what runs what it is handed and reports it.
+
+#+begin_src scheme
+(use-modules (veritas veritas))
+
+(veritas-run
+ (test "two and two"
+       (assert-equal #:expect 4 #:got (+ 2 2))))
+#+end_src
+
+Saved as =first.scm= and run with =guile=, that prints the report and leaves
+the exit status the cases ask for:
+
+#+begin_src shell
+guile first.scm
+#+end_src
+
+[[file:../examples/demo.scm][examples/demo.scm]] is the same thing with a
+suite, a table-driven suite, a =scenario= and one assertion that fails on
+purpose; it is the file the README's recording runs:
+
+#+begin_src shell
+guix shell -m manifest.scm -- guile -L ./src examples/demo.scm
+#+end_src
+
+[[file:batteries.org][Batteries included]] lists what the imports bring: assertions,
+doubles, snapshots, tables, generators and the BDD vocabulary.
 
 * A first test
 :PROPERTIES:
 :CUSTOM_ID: a-first-test
 :END:
 
-A test file is a module that exports a procedure; veritas calls it to get the
-tests.  Nothing is run at import time.
+A test file is a module that exports a procedure; the runner calls it, and
+nothing runs at import time.  The procedure's last form is =veritas-run=, which
+runs the suites it is given and prints the report.
 
 #+begin_src scheme
-(define-module (tests arithmetic)
+(define-module (veritas unit arithmetic)
   #:use-module (veritas veritas)
   #:export (spec))
 
 (define (spec)
-  (test "two and two"
-        (assert-equal #:expect 4 #:got (+ 2 2)))
-  (suite "strings"
-         (test "concatenation"
-               (assert-equal #:expect "ab" #:got (string-append "a" "b")))))
+  (veritas-run
+   (suite "arithmetic"
+          (test "two and two"
+                (assert-equal #:expect 4 #:got (+ 2 2)))
+          (test "a string holds a word"
+                (assert-contains #:expect "hello world" #:got "world")))))
+#+end_src
+
+Save it as =test/veritas/unit/arithmetic.scm=: the path and the module name are
+two halves of the same thing, and the next section says why.  The run reads the
+file, builds the suite and hands back a report, one line per assertion, with a
+failure naming what was expected and what came back.
+
+* Where the files go
+:PROPERTIES:
+:CUSTOM_ID: where-the-files-go
+:END:
+
+A run walks =SCAN_DIR/TEST_TOP_DIR/TEST_MODULE/TEST_TYPE/= — by default
+=./test/veritas/unit/= — and takes every =.scm= under it.  Each file is loaded
+by the module name its path spells:
+
+| Path                                        | Module                       |
+|---------------------------------------------+------------------------------|
+| =test/veritas/unit/arithmetic.scm=          | =(veritas unit arithmetic)=  |
+| =test/veritas/unit/numeric/a/num.scm=       | =(veritas unit numeric a num)= |
+| =test/veritas/integration/cli.scm=          | =(veritas integration cli)=  |
+
+The exported entry point is called with no arguments; it is =spec= unless
+=VERITAS_ENTRYPOINT= (or =--entrypoint=) names another.
+
+The four segments are what makes a project's own code reachable and a run
+selective:
+
+- =VERITAS_TEST_TOP_DIR= (=test=) is where the test tree starts;
+- =VERITAS_TEST_MODULE= (=veritas=) is the directory under it the walk descends
+  into, which every project following this layout calls =veritas=;
+- =VERITAS_TEST_TYPE= (=unit=) is the directory a run reads, and the segment
+  every test module is named by after =veritas=: =veritas --test-type
+  integration= reads =test/veritas/integration/=;
+- =VERITAS_SCAN_DIR= (=./=) is where the walk starts, for a run from anywhere
+  else.
+
+The runner puts =./test= on Guile's load path itself.  Your project's own
+modules, if they live in =src=, are named the way any Guile program names them:
+
+#+begin_src shell
+GUILE_LOAD_PATH=./src veritas
 #+end_src
 
 * Run it
@@ -54,13 +277,130 @@ tests.  Nothing is run at import time.
 :CUSTOM_ID: run-it
 :END:
 
-#+begin_src sh
-veritas test/tests/arithmetic.scm
+#+begin_src shell
+veritas
 #+end_src
 
-Every runner takes a file, a directory, or nothing (the current directory), and
-finds the test files itself.  The default reporter prints one line per failure
-and a summary; [[file:reporting.org][Reports and diagnostics]] explains the others.
+#+begin_src text
+[📑 suite] arithmetic
+  [🧪 test] two and two
+    ✅ got: 4
+  [🧪 test] a string holds a word
+    ✅ got: world
+ℹ️ info - counted 1 file, 1 suite, 2 tests and 2 assertions
+#+end_src
+
+Every file gets its turn.  A file that fails does not end the run: the files
+after it still run, the failures are named together at the end, and the run
+exits 1 once every file has had its turn.  A failing assertion reads:
+
+#+begin_src text
+[📑 suite] arithmetic
+  [🧪 test] two and two
+    ❌ error, expect: 5, got: 4
+#+end_src
+
+Every run also leaves the names of the tests that failed in
+=reports/last-failed.scm=, which is what =--only-failed= reads next.
+
+* Run less, or in parallel
+:PROPERTIES:
+:CUSTOM_ID: run-less
+:END:
+
+| Command                   | What it runs                                                |
+|---------------------------+-------------------------------------------------------------|
+| =veritas --list=         | nothing: it prints the files the run would read, one a line |
+| =veritas --only-test X=   | the tests whose name contains X                             |
+| =veritas --only-tag X=    | the tests and suites tagged X                               |
+| =veritas --jobs 4=       | the discovered files in four worker processes               |
+| =veritas --seed 12345=   | the order a shuffled run reported, replayed                  |
+| =veritas --retries 3=    | a failing test again, up to three times: a flaky one passes  |
+| =veritas --only-failed=  | the tests that failed last time, and nothing else            |
+| =veritas --changed=      | the test files the working tree change can reach             |
+| =veritas --partition 2/3= | the second of three slices of the discovered files          |
+| =veritas --test-type integration= | =test/veritas/integration/= instead of =unit=      |
+
+[[file:running.org][Running tests]] explains the ordering, the workers and the
+seed; [[file:incremental.org][Change-aware runs]] explains what a diff can reach.
+
+* Reports, and a CI job
+:PROPERTIES:
+:CUSTOM_ID: reports
+:END:
+
+=--reporter= (or =VERITAS_REPORTER=) chooses what a run prints:
+
+#+begin_src shell
+veritas --reporter monotone-reporter   # the same events as plain text, for a log
+veritas --reporter json-reporter       # one JSON object per line
+veritas --reporter junit-reporter      # reports/junit/veritas-junit.xml
+veritas --reporter github-reporter     # annotations and a step summary
+#+end_src
+
+The JUnit document is what a CI job hands to its test reporter, and the GitHub
+one is what writes the annotations and the step summary when the same command
+runs in Actions.  A step is one command:
+
+#+begin_src yaml
+      - name: Run the suite
+        run: veritas --reporter junit-reporter
+#+end_src
+
+[[file:reporting.org][Reports and diagnostics]] covers the four reporters, the
+JUnit schema, the =file:line= references a failure carries and what a run
+leaves on disk.
+
+* From a Maak file
+:PROPERTIES:
+:CUSTOM_ID: maak
+:END:
+
+=maak=, the task runner Veritas is written beside, wraps the invocation a
+project keeps spelling out: the load paths, the four =VERITAS_*= variables and
+the exit status the runner answers with.  =(maak veritas)= exports it as one
+task:
+
+#+begin_src scheme
+(define-module (maak)
+  #:use-module (maak maak)
+  #:use-module (maak veritas)
+  #:export (test))
+
+(define (test)
+  "Run the project's unit test suite."
+  (veritas-test))
+#+end_src
+
+=veritas-test= runs exactly this, and fails the task when the suite does:
+
+#+begin_src shell
+guile -L ./src -L ./test -c '(exit ((@ (veritas runner) run-tests)))'
+#+end_src
+
+with =VERITAS_TEST_MODULE=veritas=, =VERITAS_TEST_TOP_DIR=test=,
+=VERITAS_TEST_TYPE=unit= and =VERITAS_RUN_BENCHMARKS=false= in the
+environment.  The keyword arguments are the runner's own vocabulary, so a
+project with integration specs beside its unit specs says so, and
+=veritas-shell-command= is the same words quoted for a command line a shell
+re-reads:
+
+#+begin_src scheme
+(define (integration-test)
+  "Run the specs under test/integration."
+  (veritas-test #:type "integration"))
+#+end_src
+
+Without maak the same three pieces make the same run — a script or a CI step
+needs nothing else:
+
+#+begin_src shell
+VERITAS_TEST_MODULE=veritas VERITAS_TEST_TOP_DIR=test VERITAS_TEST_TYPE=unit \
+  guile -L ./src -L ./test -c '(exit ((@ (veritas runner) run-tests)))'
+#+end_src
+
+The =exit= is the point: the runner answers with a status, and without it the
+status would describe the last expression rather than the suite.
 
 * Environment variables
 :PROPERTIES:
@@ -92,6 +432,10 @@ The runner is configured by the environment when no flag says otherwise:
 | =VERITAS_COVERAGE=          | =true= measures coverage                      |
 | =VERITAS_COVERAGE_DIR=      | where the LCOV report goes (default =reports/lcov=) |
 | =VERITAS_COVERAGE_HTML_DIR= | where the HTML report goes (default =reports/html=) |
+| =VERITAS_COVERAGE_INCLUDE=  | colon-separated roots the report keeps        |
+| =VERITAS_COVERAGE_EXCLUDE=  | colon-separated roots it leaves out           |
+| =VERITAS_SNAPSHOT_DIR=      | snapshots are written to and read from here (default =test/snapshots=) |
+| =VERITAS_UPDATE_SNAPSHOTS=  | =true= rewrites the snapshots a run reaches   |
 | =VERITAS_REPORTER=          | =emoji-reporter=, =monotone-reporter=, =json-reporter=, =junit-reporter= or =github-reporter= |
 | =VERITAS_JUNIT_PATH=        | where the JUnit document goes (default =reports/junit/veritas-junit.xml=) |
 | =VERITAS_TRACE=             | =true= records every step of the run to =reports/traces= |
@@ -101,8 +445,8 @@ The runner is configured by the environment when no flag says otherwise:
 The command line wins over every one of them, =veritas --help= lists the flags
 they map to, and the [[file:../man/veritas.1][man page]] has the details.
 [[file:running.org][Running tests]] explains what the selection and ordering ones do, and
-[[file:running.org][Running tests]]'s *Rerunning only what failed* section covers
-=VERITAS_ONLY_FAILED= and =VERITAS_LAST_FAILED_PATH=.
+its *Rerunning only what failed* section covers =VERITAS_ONLY_FAILED= and
+=VERITAS_LAST_FAILED_PATH=.
 
 * Next
 :PROPERTIES:

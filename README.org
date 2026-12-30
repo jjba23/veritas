@@ -20,20 +20,24 @@ configure, no adapter to register and no extra dependency beyond Guile, fibers
 and guile-json.
 
 #+begin_src scheme
-(define-module (tests arithmetic)
+(define-module (veritas unit arithmetic)
   #:use-module (veritas veritas)
   #:export (spec))
 
 (define (spec)
-  (suite "arithmetic"
-         (test "two and two"
-               (assert-equal #:expect 4 #:got (+ 2 2)))
-         (test "a string holds a word"
-               (assert-contains #:expect "hello world" #:got "world"))))
+  (veritas-run
+   (suite "arithmetic"
+          (test "two and two"
+                (assert-equal #:expect 4 #:got (+ 2 2)))
+          (test "a string holds a word"
+                (assert-contains #:expect "hello world" #:got "world")))))
 #+end_src
 
+Saved as =test/veritas/unit/arithmetic.scm=, that file is what the runner
+finds and runs:
+
 #+begin_src shell
-veritas test/tests/arithmetic.scm
+veritas                    # every test under ./test/veritas/unit
 veritas --changed          # only the tests this diff can reach
 veritas --only-failed      # the tests that failed last time
 #+end_src
@@ -43,7 +47,7 @@ veritas --only-failed      # the tests that failed last time
   [🧪 test] two and two
     ✅ got: 4
   [🧪 test] a string holds a word
-    ✅ got: "world"
+    ✅ got: world
 ℹ️ info - counted 1 file, 1 suite, 2 tests and 2 assertions
 #+end_src
 
@@ -63,11 +67,16 @@ demo runs, and the recording is made by ~maak demo~.
 
 Guile 3.0, [[https://github.com/wingo/fibers][guile-fibers]] and
 [[https://github.com/aconchillo/guile-json][guile-json]] 4 are the whole
-dependency list.
+dependency list.  One install brings both halves of Veritas: the *library* a
+test file imports, =(veritas veritas)= or =(veritas all)=, and the *CLI runner*,
+the =veritas= command that walks a project and runs the suites it finds.
 
 #+begin_src shell
 guix install guile-veritas          # GNU Guix, the recommended route
 #+end_src
+
+From a checkout, the manifest is the environment and =bin/veritas= is the
+runner:
 
 #+begin_src shell
 git clone https://github.com/jjba23/veritas.git
@@ -75,16 +84,17 @@ cd veritas
 guix shell -m manifest.scm -- ./bin/veritas --version
 #+end_src
 
-Or from a checkout without Guix, with =src= on Guile's load path:
+Without Guix, =src= on Guile's load path is the whole of it:
 
 #+begin_src shell
 export GUILE_LOAD_PATH="/path/to/veritas/src:$GUILE_LOAD_PATH"
 guile -c '(use-modules (veritas veritas)) (display "veritas is ready\n")'
 #+end_src
 
-There are also a Nix flake, a container image, and recipes under =packaging/=
-for Debian, openSUSE and Arch.  [[file:docs/getting-started.org][Getting started]]
-has the commands for each.
+There are recipes under =packaging/= for Void Linux, Arch, Debian and openSUSE, a
+Nix flake that builds the library, and a container image whose entry point is the
+runner.  [[file:docs/getting-started.org][Getting started]] has the commands for
+each route, and the first test to write after them.
 
 * Documentation
 :PROPERTIES:
@@ -98,7 +108,7 @@ notes live in [[file:NEWS.org][NEWS]].
 | Document                                        | What it covers                                             |
 |-------------------------------------------------+------------------------------------------------------------|
 | [[file:docs/index.org][Documentation index]]                            | the map of all of it                                        |
-| [[file:docs/getting-started.org][Getting started]]                                | install, first test, environment variables                  |
+| [[file:docs/getting-started.org][Getting started]]                                | install the runner and the library, a first test, running it, environment variables |
 | [[file:docs/language.org][Writing tests]]                                  | tests, suites, 24 matchers, doubles, snapshots, generators  |
 | [[file:docs/e2e.org][End-to-end tests]]                               | services, readiness, HTTP, logs of a running system          |
 | [[file:docs/running.org][Running tests]]                                  | discovery, ordering, seeds, parallel workers, coverage      |
@@ -117,7 +127,7 @@ notes live in [[file:NEWS.org][NEWS]].
 The project's own suite is run with itself:
 
 #+begin_src shell
-guix shell -m manifest.scm -- ./bin/veritas test
+guix shell -m manifest.scm -- ./bin/veritas
 #+end_src
 
 Small, focused commits, a test for every behaviour, and the suite green before a
