@@ -497,6 +497,7 @@ over general advice, and the narrowest rule here wins over the broadest.
 ;; there.  The first group of each pattern is the version.
 (define version-copies
   '(
+    ("guix.scm" . "version[ \t]*\"([0-9]+\\.[0-9]+\\.[0-9]+)\"")
     ("man/veritas.1" . "([0-9]+\\.[0-9]+\\.[0-9]+)")
     ("packaging/arch/PKGBUILD" . "pkgver=([0-9]+\\.[0-9]+\\.[0-9]+)")
     ("packaging/opensuse/veritas.spec" . "Version:[ \\t]+([0-9]+\\.[0-9]+\\.[0-9]+)")

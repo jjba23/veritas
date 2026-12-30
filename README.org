@@ -72,15 +72,19 @@ test file imports, =(veritas veritas)= or =(veritas all)=, and the *CLI runner*,
 the =veritas= command that walks a project and runs the suites it finds.
 
 #+begin_src shell
-guix install guile-veritas          # GNU Guix, the recommended route
-#+end_src
-
-From a checkout, the manifest is the environment and =bin/veritas= is the
-runner:
-
-#+begin_src shell
 git clone https://github.com/jjba23/veritas.git
 cd veritas
+guix package -f guix.scm            # GNU Guix, the recommended route
+veritas --version
+#+end_src
+
+Veritas is not in upstream Guix: =guix.scm= is the package, the Guix half of
+what =default.nix= is to Nix, and it builds the checkout as it stands.
+=guix shell -f guix.scm -- veritas= runs it out of the store without installing
+it.  The manifest is the development environment, and =bin/veritas= is the
+runner, which puts the sources of the checkout on Guile's load path itself:
+
+#+begin_src shell
 guix shell -m manifest.scm -- ./bin/veritas --version
 #+end_src
 
@@ -117,7 +121,6 @@ notes live in [[file:NEWS.org][NEWS]].
 | [[file:docs/batteries.org][Batteries included]]                             | one import for the runner, assertions, doubles, snapshots   |
 | [[file:docs/reporting.org][Reports and diagnostics]]                           | reporters, JUnit, JSON, GitHub, =file:line= references       |
 | [[file:docs/internals.org][How veritas works]]                               | the run stages, the lazy model, determinism, benchmarks     |
-| [[file:docs/migration.org][Migration guide]]                                | upgrading from 0.11 to 1.0                                  |
 
 * Contributing
 :PROPERTIES:

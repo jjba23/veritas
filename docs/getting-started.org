@@ -49,13 +49,26 @@ a working tree.
 
 ** GNU Guix
 
+Veritas is not in upstream Guix, so the package comes from the checkout:
+=guix.scm= at the root of the tree is what the recipes under =packaging/= are
+the equivalents of, and it installs the library, the =veritas= command, the
+manual page and the guide.
+
 #+begin_src shell
-guix install guile-veritas
+git clone https://github.com/jjba23/veritas.git
+cd veritas
+guix package -f guix.scm
+veritas --version
 #+end_src
 
-From a checkout, the manifest is the development environment and =bin/veritas=
-is the runner, which puts the sources of the checkout on Guile's load path
-itself:
+=guix shell -f guix.scm -- veritas= runs the same package out of the store
+without installing it, and =guix build -f guix.scm= only leaves it there.  The
+file builds the working tree rather than a released tag, so a local change is
+in the package the next time it is built.
+
+The manifest, by contrast, is the development environment of the checkout, and
+=bin/veritas= is the runner, which puts the sources of the checkout on Guile's
+load path itself:
 
 #+begin_src shell
 guix shell -m manifest.scm -- ./bin/veritas --version
