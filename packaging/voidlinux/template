@@ -1,7 +1,7 @@
 # Template file for 'veritas'
 #
 # SPDX-License-Identifier: MIT
-# Copyright © Josep Bigorra <jjbigorra@gmail.com>
+# Copyright ?? Josep Bigorra <jjbigorra@gmail.com>
 #
 # Veritas is a test framework and the runner a suite is started with, and the
 # two packages it needs outside Guile are load-time needs of the installed
@@ -11,7 +11,7 @@
 # thing under test is a program and not a procedure, which is the half of the
 # framework that has no Scheme in it.
 pkgname=veritas
-version=1.6.10
+version=1.7.0
 revision=1
 depends="guile guile-json guile-fibers bash coreutils"
 # `guild' byte-compiles the modules at build time, and it ships with Guile.

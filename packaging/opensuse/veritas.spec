@@ -20,7 +20,7 @@
 %global debug_package %{nil}
 
 Name:           veritas
-Version:        1.6.10
+Version:        1.7.0
 Release:        0
 Summary:        Testing framework for Guile Scheme
 License:        MIT
@@ -95,6 +95,10 @@ VERITAS_TEST_TYPE=unit guile -L ./src -L ./test -c '((@ (veritas runner) run-tes
 %{_mandir}/man1/veritas.1%{?ext_man}
 
 %changelog
+* Wed Dec 30 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.0
+- ~Getting started~ now covers both halves of Veritas: how to install the CLI runner and the library on Guix, Void Linux, Arch, Debian, openSUSE, Nix and in a container, what a project puts where for a run to find it, what a report reads like, and how to run the suite from a Maak file or a plain ~guile -c~. The README's example runs as written: its ~spec~ calls ~veritas-run~, which is what starts a suite, and the file sits at ~test/veritas/unit/arithmetic.scm~, where the runner looks.
+  
+  The repository carries an ~xbps-src~ template for Void Linux beside the Arch, Debian and openSUSE recipes, and ~maak sync-version~ keeps its version in step with the rest.
 * Tue Dec 08 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.10
 - The GitHub step summary writes its row once, into a port closed after the write, so a fiber suspended in the middle of it no longer sends the rest of the row to a closed port.
 * Mon Dec 07 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.9

@@ -1,4 +1,4 @@
-#+title: Changelog and News 📰
+#+title: Changelog and News ????
 #+author: Josep Bigorra
 #+email: jjbigorra@gmail.com
 #+options: toc:nil
@@ -12,6 +12,14 @@ This project adheres loosely to [[https://semver.org/spec/v2.0.0.html][Semantic 
 Nothing yet.
 
 *[Released]*
+
+** v1.7.0 (2026-12-30)
+
+*** Changed
+
+- ~Getting started~ now covers both halves of Veritas: how to install the CLI runner and the library on Guix, Void Linux, Arch, Debian, openSUSE, Nix and in a container, what a project puts where for a run to find it, what a report reads like, and how to run the suite from a Maak file or a plain ~guile -c~. The README's example runs as written: its ~spec~ calls ~veritas-run~, which is what starts a suite, and the file sits at ~test/veritas/unit/arithmetic.scm~, where the runner looks.
+  
+  The repository carries an ~xbps-src~ template for Void Linux beside the Arch, Debian and openSUSE recipes, and ~maak sync-version~ keeps its version in step with the rest.
 
 ** v1.6.10 (2026-12-08)
 
@@ -424,8 +432,8 @@ from, the hot paths are measured, and the guide lives in `docs/`.
 
   | Path                      | v0.11.0  | v1.0.0   |
   |---------------------------+----------+----------|
-  | declare a test            | 2.57 µs  | 2.46 µs  |
-  | run one assertion         | 14.58 µs | 12.91 µs |
+  | declare a test            | 2.57 ??s  | 2.46 ??s  |
+  | run one assertion         | 14.58 ??s | 12.91 ??s |
   | JUnit data, 5000 cases    | 388.7 ms | 383.9 ms |
   | result counts, 5000 cases | 26.4 ms  | 26.5 ms  |
 
