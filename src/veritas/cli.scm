@@ -1,7 +1,7 @@
 ;; veritas
 ;;
 ;; SPDX-License-Identifier: MIT
-;; Copyright ?? Josep Bigorra <jjbigorra@gmail.com>
+;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
 ;;; Commentary:
 ;;
@@ -24,9 +24,9 @@
 ;;
 ;; ```mermaid
 ;; flowchart LR
-;;   cli["veritas cli<br/>flags ??? VERITAS_*"] --> runner["veritas runner<br/>discover ?? load ?? run"]
+;;   cli["veritas cli<br/>flags → VERITAS_*"] --> runner["veritas runner<br/>discover · load · run"]
 ;;   runner --> suites["suites and tests<br/>thunks, each run once"] --> model["veritas model<br/>results and timings"]
-;;   model --> reporter["veritas reporter<br/>emoji ?? json ?? junit"]
+;;   model --> reporter["veritas reporter<br/>emoji · json · junit"]
 ;; ```
 ;;
 ;; Only the first stage is this module's: a run started by hand and a run

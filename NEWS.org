@@ -1,4 +1,4 @@
-#+title: Changelog and News ????
+#+title: Changelog and News 📰
 #+author: Josep Bigorra
 #+email: jjbigorra@gmail.com
 #+options: toc:nil
@@ -432,8 +432,8 @@ from, the hot paths are measured, and the guide lives in `docs/`.
 
   | Path                      | v0.11.0  | v1.0.0   |
   |---------------------------+----------+----------|
-  | declare a test            | 2.57 ??s  | 2.46 ??s  |
-  | run one assertion         | 14.58 ??s | 12.91 ??s |
+  | declare a test            | 2.57 µs  | 2.46 µs  |
+  | run one assertion         | 14.58 µs | 12.91 µs |
   | JUnit data, 5000 cases    | 388.7 ms | 383.9 ms |
   | result counts, 5000 cases | 26.4 ms  | 26.5 ms  |
 
