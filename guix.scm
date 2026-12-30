@@ -1,7 +1,7 @@
 ;; veritas
 ;;
 ;; SPDX-License-Identifier: MIT
-;; Copyright ?? Josep Bigorra <jjbigorra@gmail.com>
+;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
 ;; The package of this checkout as it stands, the Guix half of what
 ;; `default.nix' is to Nix: it builds the working tree rather than a released

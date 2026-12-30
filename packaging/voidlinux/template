@@ -1,7 +1,7 @@
 # Template file for 'veritas'
 #
 # SPDX-License-Identifier: MIT
-# Copyright ?? Josep Bigorra <jjbigorra@gmail.com>
+# Copyright © Josep Bigorra <jjbigorra@gmail.com>
 #
 # Veritas is a test framework and the runner a suite is started with, and the
 # two packages it needs outside Guile are load-time needs of the installed
